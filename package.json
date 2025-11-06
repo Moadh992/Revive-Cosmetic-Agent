@@ -1,0 +1,31 @@
+{
+  "name": "revive-cosmetic-agent",
+  "version": "1.0.0",
+  "description": "Revive Cosmetic Treatments AI Agent backend for handling customer inquiries about cosmetic treatments including wrinkle reducing injections, dermal fillers, acupuncture, and Obagi Nu-Derm skincare.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "NODE_ENV=development nodemon src/index.ts"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@azure/openai": "^1.0.0-beta.11",
+    "chrono-node": "^2.9.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.1",
+    "express": "^4.18.2",
+    "express-ws": "^5.0.2",
+    "luxon": "^3.7.2",
+    "openai": "^4.26.0",
+    "retell-sdk": "^4.56.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/express-ws": "^3.0.4",
+    "@types/luxon": "^3.4.2",
+    "nodemon": "^3.0.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
