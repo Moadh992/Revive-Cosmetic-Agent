@@ -13,7 +13,7 @@ export class KnowledgeBaseService {
 
   constructor(options?: { knowledgeBaseId?: string }) {
     this.knowledgeBaseId =
-      options?.knowledgeBaseId || process.env.EQUINE_QUALITY_KB_ID;
+      options?.knowledgeBaseId || process.env.REVIVE_COSMETIC_KB_ID;
   }
 
   async getContextChunks(): Promise<string[]> {

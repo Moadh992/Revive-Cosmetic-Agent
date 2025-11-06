@@ -40,7 +40,7 @@ class EmailService {
       bcc: params.bcc ?? [],
       subject: params.subject,
       body: params.body,
-      fromName: params.fromName ?? "Equine Quality Agent",
+      fromName: params.fromName ?? "Revive Cosmetic Treatments",
       replyTo: params.replyTo ?? this.defaultFrom,
       metadata: params.metadata ?? {},
     };
