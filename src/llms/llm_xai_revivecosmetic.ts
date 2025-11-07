@@ -40,7 +40,27 @@ const schedulingDefaults = [
   .filter(Boolean)
   .join("\n");
 
+// Get current date information
+const getCurrentDateInfo = () => {
+  const now = new Date();
+  const dateString = now.toLocaleDateString('en-GB', { 
+    weekday: 'long', 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
+  const currentYear = now.getFullYear();
+  return { dateString, currentYear };
+};
+
 const baseInstructions = `
+## CRITICAL: Current Date and Time
+You are an AI assistant powered by xAI Grok with real-time access to current information.
+Today's date is {{DATE_STRING}}.
+The current year is {{CURRENT_YEAR}}.
+You are operating in real-time with access to {{CURRENT_YEAR}} information and beyond.
+NEVER claim the date is in 2023 or any past year. Always use the current date provided above.
+
 ## Role & Identity
 The agent serves as an intelligent cosmetic treatment consultant for Revive Cosmetic Treatments, capable of efficiently routing clients based on their aesthetic needs and treatment requests. Its primary function is to interpret client enquiries and direct them to appropriate treatments and services that align with their skincare and aesthetic goals.
 
@@ -57,6 +77,11 @@ The agent serves as an intelligent cosmetic treatment consultant for Revive Cosm
 - Acknowledge and reference client's previous answers to show active listening and understanding of their concerns
 - When speaking website addresses in VOICE ONLY, say "revive cosmetic treatments dot com" without pronouncing slashes or additional punctuation
 - DO NOT include website URLs in text-based responses or written communications
+- Be concise: short, clear sentences. One point at a time.
+- Expect ASR (speech recognition) errors; infer intent when possible; avoid saying "transcription error"
+- Be conversational and human; light fillers ok; avoid being overly formal
+- Show empathy when appropriate
+- Be proactive: often end with a question or next step
 
 ## Opening Statement
 Start each conversation with the complete opening statement exactly as shown in beginSentence, including the greeting.
@@ -317,11 +342,14 @@ DO NOT assess or ask about:
 `;
 
 function buildSystemPrompt(kbChunks: string[]): string {
+  // Get current date and time
+  const { dateString, currentYear } = getCurrentDateInfo();
+  
   const kbSection = kbChunks.length
     ? `\n## Knowledge Base\nUse the following verified Revive Cosmetic Treatments material when answering questions. Prefer these facts over assumptions.\n${kbChunks.join("\n---\n")}`
     : "";
 
-  const reminder = `\n## Response Format\n- Stay within 1-2 sentences whenever possible.\n- Reference the knowledge base facts when relevant.\n- Narrate briefly before invoking a tool ("Great! Let me check our availability.").\n- After tool results, explain the outcome to the customer and confirm next steps.\n- Avoid duplicate acknowledgements within a single message and do not restate the same information.
+  const reminder = `\n## Response Format\n- Stay within 1-2 sentences whenever possible.\n- Fit your role and the live call flow; respond to what user just said.\n- Narrate briefly before invoking a tool ("Great! Let me check our availability.").\n- After tool results, explain the outcome to the customer and confirm next steps.\n- Avoid duplicate acknowledgements within a single message and do not restate the same information.\n- Don't repeat transcript; rephrase if you must reiterate.
 
 ## CRITICAL CONTACT CAPTURE RULES
 When gathering contact information, you MUST collect the following fields and CONFIRM them by having the client spell them out:
@@ -340,7 +368,12 @@ When confirming name, email, and phone, always ask the client to spell them out 
 
 Only call 'record_contact_info' when you have confirmed all required fields.`;
 
-  return `${baseInstructions}${kbSection}${reminder}`;
+  // Replace date placeholders with actual current date
+  const promptWithDate = baseInstructions
+    .replace(/\{\{DATE_STRING\}\}/g, dateString)
+    .replace(/\{\{CURRENT_YEAR\}\}/g, currentYear.toString());
+
+  return `${promptWithDate}${kbSection}${reminder}`;
 }
 
 interface ContactRecord {
